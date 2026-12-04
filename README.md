@@ -186,7 +186,7 @@ Core settings (see `.env.example`):
 
 - `DEBUG`
 - `SECRET_KEY`
-- `ALLOWED_HOSTS`
+- `DJANGO_ALLOWED_HOSTS`
 - `DATABASE_URL`
 
 PostgreSQL settings (when not using `DATABASE_URL`):
@@ -256,7 +256,7 @@ CI enforces an 80% minimum coverage threshold.
 The project ships with a production Dockerfile and a gunicorn entrypoint. For a container platform:
 
 - Set `DEBUG=False`
-- Configure `ALLOWED_HOSTS`
+- Configure `DJANGO_ALLOWED_HOSTS`
 - Provide `DATABASE_URL`
 - Run database migrations
 
@@ -274,7 +274,7 @@ High-level flow:
 
 1. Create a new Render service from this repo.
 2. Add a managed PostgreSQL database and set `DATABASE_URL`.
-3. Set `DEBUG=False` and configure `ALLOWED_HOSTS`.
+3. Set `DEBUG=False` and configure `DJANGO_ALLOWED_HOSTS`.
 4. Trigger a deploy and run migrations if needed.
 
 ## License

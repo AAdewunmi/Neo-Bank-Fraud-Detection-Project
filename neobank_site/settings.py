@@ -30,10 +30,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-insecure-key-change-me")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
-ALLOWED_HOSTS = os.environ.get(
-    "DJANGO_ALLOWED_HOSTS",
-    "localhost,127.0.0.1,ops.localhost,customer.localhost",
-).split(",")
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS",
+        "localhost,127.0.0.1,ops.localhost,customer.localhost",
+    ).split(",")
+    if host.strip()
+]
 
 OPS_HOST = os.environ.get("OPS_HOST", "ops.localhost")
 CUSTOMER_HOST = os.environ.get("CUSTOMER_HOST", "customer.localhost")
@@ -219,16 +223,6 @@ DASHBOARD_REQUIRE_STAFF = os.environ.get("DASHBOARD_REQUIRE_STAFF", "1") == "1"
 # Keeps local development friendly while making deploy settings explicit.
 if "DEBUG" in os.environ:
     DEBUG = os.getenv("DEBUG", "True").lower() == "true"
-
-if "ALLOWED_HOSTS" in os.environ:
-    ALLOWED_HOSTS = [
-        host.strip()
-        for host in os.getenv(
-            "ALLOWED_HOSTS",
-            "localhost,127.0.0.1,ops.localhost,customer.localhost",
-        ).split(",")
-        if host.strip()
-    ]
 
 if "STATIC_URL" in os.environ:
     STATIC_URL = os.getenv("STATIC_URL", "static/")
