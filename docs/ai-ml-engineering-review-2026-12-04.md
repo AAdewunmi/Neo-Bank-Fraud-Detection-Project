@@ -134,32 +134,151 @@ The repository already has a README workflow, several screenshots, model cards, 
 
 ## 10. Draft GitHub Issues
 
-The following drafts focus on inference and verification details not already written as suggested issues in `docs/ledgeguard-ml-engineer-improvement.md`. Do not create them automatically.
+This consolidated list includes every distinct suggestion in Section 13 of `docs/ledgeguard-ml-engineer-improvement.md` plus additional findings from this review. Overlapping scopes have been merged, and the shared inference contract has been split into focused issues. These are drafts only; none have been created in GitHub.
 
-### Issue 1
+### Issue 1 — Make model artifacts reproducible from a clean clone
 
-- **Title:** Define and enforce the shared inference contract
-- **Body:** Validate required columns, accepted values, and finite fraud thresholds in the shared scorer used by both dashboard and CLI paths. Remove silent defaults for fields required by a selected model or document and return explicit diagnostics for each supported fallback. Add tests for malformed and incomplete inputs.
-- **Labels:** `ml;inference;validation`
+- **Title:** Fix model registry and artifact reproducibility
+- **Body:** `model_registry.json` references local model artifacts and PaySim files that are unavailable in a fresh clone. Choose a demo artifact strategy, repair or remove broken registry entries, and ensure a clean clone can train or fetch models before scoring.
+- **Labels:** `ml`, `reproducibility`, `p0`
 - **Priority:** P0
 
-### Issue 2
+### Issue 2 — Validate required inputs in the shared scorer
 
-- **Title:** Make model confidence and fraud risk semantics stable
-- **Body:** Do not report confidence `1.0` when a categoriser has no probability output. Define a fixed model-version risk mapping that does not depend on the other rows in a scoring batch. Mark uncalibrated values as scores and add regression tests for confidence availability and row-level score invariance.
-- **Labels:** `ml;inference;evaluation`
+- **Title:** Validate required inputs in the shared scorer
+- **Body:** Define required columns and accepted values for each selected model and enforce them in the shared scorer used by dashboard and CLI paths. Remove silent defaults for model-required fields. Add tests for missing columns, invalid values, and malformed input.
+- **Labels:** `ml`, `inference`, `validation`
+- **Priority:** P0
+
+### Issue 3 — Validate fraud thresholds
+
+- **Title:** Reject invalid fraud thresholds
+- **Body:** Validate that fraud thresholds are finite numbers in `[0, 1]` at the shared scorer boundary. Return a clear error for NaN, infinity, and out-of-range values. Add boundary and invalid-value tests for the dashboard and CLI scoring paths.
+- **Labels:** `ml`, `inference`, `validation`
+- **Priority:** P0
+
+### Issue 4 — Make supported inference fallbacks explicit
+
+- **Title:** Make supported inference fallbacks explicit
+- **Body:** Define which inference fields may use defaults. For each supported fallback, return diagnostics that identify the fallback and affected rows; otherwise fail with a clear error. Test each supported fallback and confirm model-required inputs are not silently replaced.
+- **Labels:** `ml`, `inference`, `reliability`
 - **Priority:** P1
 
-### Issue 3
+### Issue 5 — Add registry validation to CI
+
+- **Title:** Add registry validation to CI
+- **Body:** After the artifact strategy is fixed, run `python3 scripts/validate_registry_paths.py` in CI. Decide whether all historical entries or only deployable/latest entries must resolve; add a `--latest-only` mode if appropriate.
+- **Labels:** `ci`, `mlops`, `p0`
+- **Priority:** P0
+
+### Issue 6 — Improve the existing README ML summary
+
+- **Title:** Improve README ML engineering summary
+- **Body:** Update the existing README with the problem framing, input/output schema, model and dataset results, training/evaluation/scoring commands, inference flow, and known limitations. Clearly separate synthetic, PaySim, and toy sample results, and describe fraud outputs as uncalibrated scores unless calibration supports probability language. Keep this in the README rather than adding a duplicate overview document.
+- **Labels:** `docs`, `recruiter-facing`, `p0`
+- **Priority:** P0
+
+### Issue 7 — Align dependencies and Docker installation
+
+- **Title:** Align dependency files and Docker install strategy
+- **Body:** Resolve version drift across `requirements.txt`, `requirements/base.txt`, `requirements/ml.txt`, and `requirements/dev.txt`. Decide whether root requirements represent runtime or all dependencies, then update the Dockerfile so optional ML dependencies are installed only when intended.
+- **Labels:** `dependencies`, `docker`, `p0`
+- **Priority:** P0
+
+### Issue 8 — Standardize Django settings and production security
+
+- **Title:** Standardize Django environment variables and production security
+- **Body:** Align settings variable names across `neobank_site/settings.py`, `.env.example`, Compose, and deployment configuration. Keep development defaults in development/test configuration; require production secret, debug, and host settings, and configure secure cookies, HTTPS/SSL, CSRF trusted origins, and HSTS deliberately. Add settings tests for missing and valid production configuration.
+- **Labels:** `config`, `security`, `deployment`, `p0`
+- **Priority:** P0
+
+### Issue 9 — Measure ML coverage and run fast ML checks in PR CI
+
+- **Title:** Include ML coverage and fast ML checks in PR CI
+- **Body:** Fix `pyproject.toml` coverage configuration so `ml/` is measured. Add fast ML contract/smoke checks to pull request CI without external downloads, keep heavy embedding tests opt-in, and align pytest collection/markers so missing optional packages do not break ordinary test collection. Document separate fast, database-backed, and optional ML test commands.
+- **Labels:** `testing`, `ci`, `ml`, `p0`
+- **Priority:** P0
+
+### Issue 10 — Add an experiment summary
+
+- **Title:** Add experiment summary report
+- **Body:** Create proposed `docs/experiments.md` with model versions, datasets, splits, metrics, selection rationale, and limitations. Clearly distinguish synthetic, PaySim, and toy sample results.
+- **Labels:** `docs`, `evaluation`, `p1`
+- **Priority:** P1
+
+### Issue 11 — Report fraud calibration and threshold rationale
+
+- **Title:** Add fraud calibration and threshold report
+- **Body:** Report Brier score, a calibration curve, threshold table summary, and the selected operating threshold with rationale. State whether the fraud output is calibrated probability or an uncalibrated ranking/triage score.
+- **Labels:** `ml`, `evaluation`, `responsible-ml`, `p1`
+- **Priority:** P1
+
+### Issue 12 — Add fraud error analysis
+
+- **Title:** Add fraud error analysis report
+- **Body:** Generate an evaluation report for false positives and false negatives, including breakdowns by amount bucket, hour, customer-history availability, and merchant/category proxy. State dataset and label limitations alongside the results.
+- **Labels:** `ml`, `evaluation`, `responsible-ml`, `p1`
+- **Priority:** P1
+
+### Issue 13 — Add stable data and model cards
+
+- **Title:** Add stable data and model card documentation
+- **Body:** Create proposed reviewer-facing `docs/data_card.md` and stable model card documentation that describes data provenance, label source, metrics, limitations, intended use, and monitoring. Link to generated per-run cards where useful rather than treating ignored artifacts as the only documentation.
+- **Labels:** `docs`, `responsible-ml`, `p1`
+- **Priority:** P1
+
+### Issue 14 — Add structured prediction logging
+
+- **Title:** Add structured prediction logging
+- **Body:** Replace scorer/dashboard `print` diagnostics with structured logs. Include model version, schema hash, threshold, row count, percent flagged, fallback status, and scoring latency. Do not log full customer transaction descriptions by default.
+- **Labels:** `observability`, `mlops`, `p1`
+- **Priority:** P1
+
+### Issue 15 — Refactor dashboard view responsibilities
+
+- **Title:** Refactor dashboard view responsibilities
+- **Body:** Split the large `dashboard/views.py` into focused modules for upload/scoring orchestration, filters, feedback edits, row identity, and performance summaries. Preserve current behavior and tests.
+- **Labels:** `maintainability`, `django`, `p1`
+- **Priority:** P1
+
+### Issue 16 — Consolidate inference predictor adapters
+
+- **Title:** Consolidate inference predictor adapters
+- **Body:** Move duplicated predictor adapter behavior from `ml/inference/scorer.py` into `ml/inference/predictors.py` and update tests to use one predictor contract.
+- **Labels:** `ml`, `maintainability`, `p1`
+- **Priority:** P1
+
+### Issue 17 — Add config-driven training profiles
+
+- **Title:** Add config-driven training profiles
+- **Body:** Add proposed configuration files for canonical categorisation and fraud training runs. Record dataset, label mode, split, seed, model parameters, threshold policy, and output paths.
+- **Labels:** `mlops`, `reproducibility`, `p1`
+- **Priority:** P1
+
+### Issue 18 — Make fraud risk and category confidence semantics stable
+
+- **Title:** Make model confidence and fraud risk semantics stable
+- **Body:** Do not report confidence `1.0` when a categoriser has no probability output. Define a fixed, model-version risk mapping that does not depend on other rows in the scoring batch. Mark uncalibrated outputs as scores and add tests for confidence availability and row-level score invariance.
+- **Labels:** `ml`, `inference`, `evaluation`, `p1`
+- **Priority:** P1
+
+### Issue 19 — Specify fraud feature-state fallback behavior
 
 - **Title:** Specify fraud feature-state fallback behavior
 - **Body:** Decide whether missing or malformed customer feature state should fail scoring or use a documented cold-start fallback. Return a clear diagnostic when fallback is used and test missing, malformed, partial, and valid state stores.
-- **Labels:** `ml;features;reliability`
+- **Labels:** `ml`, `features`, `reliability`, `p1`
 - **Priority:** P1
 
-### Issue 4
+### Issue 20 — Clean repository hygiene issues
 
-- **Title:** Make production Django configuration fail safely
-- **Body:** Require explicit production secret, debug, and allowed-host settings; keep development defaults in development/test configuration. Align env var names across settings, `.env.example`, Compose, and deployment configuration, then test production security settings. Coordinate this with the existing setup issue to avoid duplicate scope.
-- **Labels:** `security;configuration;deployment`
-- **Priority:** P1
+- **Title:** Clean repository hygiene issues
+- **Body:** Remove pasted Markdown wrapper text from `.gitignore`, remove the stray `Path: README.md (replace` line from the Makefile, and check that ignored local caches and virtual environments are not accidentally committed.
+- **Labels:** `cleanup`, `p2`
+- **Priority:** P2
+
+### Issue 21 — Improve customer dashboard dynamic UI
+
+- **Title:** Improve customer dashboard dynamic UI
+- **Body:** Replace hard-coded spend progress bars with real summary data and remove or wire placeholder controls such as statement download and report transaction.
+- **Labels:** `frontend`, `polish`, `p2`
+- **Priority:** P2
