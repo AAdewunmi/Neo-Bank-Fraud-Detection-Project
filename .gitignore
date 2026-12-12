@@ -85,3 +85,5 @@ If you want `data/` to never be empty (even if you remove the sample later), add
 .cache
 data/paysim/
 data/paysim.csv
+docs/ai-ml-engineering-review-2026-12-04.md
+docs/ledgeguard-ml-engineer-improvement.md
